@@ -1415,7 +1415,7 @@
   },
   {
     "term": "grin",
-    "meaning": "menyeringai lebar",
+    "meaning": "tersenyum lebar",
     "phonetic": "/ɡrɪn/",
     "pos": "verb",
     "topic": null
@@ -1821,14 +1821,14 @@
   },
   {
     "term": "refuse",
-    "meaning": "menolak halus",
+    "meaning": "menolak",
     "phonetic": "/rɪˈfjuːz/",
     "pos": "verb",
     "topic": null
   },
   {
     "term": "reject",
-    "meaning": "menolak tegas",
+    "meaning": "menolak, menampik",
     "phonetic": "/rɪˈdʒekt/",
     "pos": "verb",
     "topic": null
@@ -5370,7 +5370,7 @@
   },
   {
     "term": "highway",
-    "meaning": "jalan tol",
+    "meaning": "jalan raya utama",
     "phonetic": "/ˈhaɪweɪ/",
     "pos": "noun",
     "topic": "taxi"
@@ -6798,7 +6798,7 @@
   },
   {
     "term": "zipper",
-    "meaning": "resleting",
+    "meaning": "ritsleting",
     "phonetic": "/ˈzɪpər/",
     "pos": "noun",
     "topic": "clothing"
@@ -7554,7 +7554,7 @@
   },
   {
     "term": "bonus",
-    "meaning": "bonus, tunjangan",
+    "meaning": "bonus",
     "phonetic": "/ˈboʊnəs/",
     "pos": "noun",
     "topic": null
@@ -9017,7 +9017,7 @@
   },
   {
     "term": "horrible",
-    "meaning": "mengerikan, menyedihkan",
+    "meaning": "mengerikan, sangat buruk",
     "phonetic": "/ˈhɔːrəbəl/",
     "pos": "adjective",
     "topic": null
@@ -10032,7 +10032,7 @@
   },
   {
     "term": "furious",
-    "meaning": "sangat murka",
+    "meaning": "sangat marah, geram",
     "phonetic": "/ˈfjʊriəs/",
     "pos": "adjective",
     "topic": null
@@ -11033,7 +11033,7 @@
   },
   {
     "term": "extra",
-    "meaning": "tambahan, ekstra",
+    "meaning": "berlebihan, lebay",
     "phonetic": "/ˈekstrə/",
     "pos": "adjective",
     "topic": "slang"
@@ -11047,7 +11047,7 @@
   },
   {
     "term": "basic",
-    "meaning": "dasar, pokok",
+    "meaning": "pasaran, biasa saja",
     "phonetic": "/ˈbeɪsɪk/",
     "pos": "adjective",
     "topic": "slang"
@@ -11131,14 +11131,14 @@
   },
   {
     "term": "social",
-    "meaning": "sosial, ramah bergaul",
+    "meaning": "sosial",
     "phonetic": "/ˈsoʊʃəl/",
     "pos": "adjective",
     "topic": null
   },
   {
     "term": "economic",
-    "meaning": "ekonomis",
+    "meaning": "terkait ekonomi",
     "phonetic": "/ˌekəˈnɑːmɪk/",
     "pos": "adjective",
     "topic": null
@@ -11439,7 +11439,7 @@
   },
   {
     "term": "attentive",
-    "meaning": "waspada, penuh perhatian",
+    "meaning": "penuh perhatian, saksama",
     "phonetic": "/əˈtentɪv/",
     "pos": "adjective",
     "topic": null
@@ -11551,7 +11551,7 @@
   },
   {
     "term": "numb",
-    "meaning": "mati rasa, kesemutan",
+    "meaning": "mati rasa, kebas",
     "phonetic": "/nʌm/",
     "pos": "adjective",
     "topic": null
@@ -13469,7 +13469,7 @@
   },
   {
     "term": "dark horse",
-    "meaning": "kuda hitam, peserta tak terduga yang menang",
+    "meaning": "kuda hitam, sosok tak terduga",
     "phonetic": "/dɑːrk hɔːrs/",
     "pos": "idiom",
     "topic": null
@@ -14120,7 +14120,7 @@
   },
   {
     "term": "grapefruit",
-    "meaning": "jeruk bali merah, limau gedang",
+    "meaning": "limau gedang, grapefruit",
     "phonetic": "/ˈɡreɪpfruːt/",
     "pos": "noun",
     "topic": "fruits"
@@ -15037,7 +15037,7 @@
   },
   {
     "term": "zucchini",
-    "meaning": "zukini, timun jepang",
+    "meaning": "zukini",
     "phonetic": "/zuːˈkiːni/",
     "pos": "noun",
     "topic": "vegetables"
@@ -17025,7 +17025,7 @@
   },
   {
     "term": "stapler",
-    "meaning": "alat jepit kertas, staples",
+    "meaning": "stapler, hekter",
     "phonetic": "/ˈsteɪplər/",
     "pos": "noun",
     "topic": "office"
@@ -17718,7 +17718,7 @@
   },
   {
     "term": "across",
-    "meaning": "menyeberang, melintasi",
+    "meaning": "di seberang, melintasi",
     "phonetic": "/əˈkrɒs/",
     "pos": "adverb",
     "topic": "grammar_preposition"
@@ -17865,7 +17865,7 @@
   },
   {
     "term": "yuck",
-    "meaning": "ih menjijikkan",
+    "meaning": "ih, menjijikkan!",
     "phonetic": "/jʌk/",
     "pos": "idiom",
     "topic": "grammar_interjection"
@@ -19153,7 +19153,7 @@
   },
   {
     "term": "royal blue",
-    "meaning": "biru elektrik",
+    "meaning": "biru royal, biru tua terang",
     "phonetic": "/ˈrɔɪəl bluː/",
     "pos": "adjective",
     "topic": "colors"
@@ -20812,7 +20812,7 @@
   },
   {
     "term": "cayenne pepper",
-    "meaning": "cabai rawit",
+    "meaning": "cabai cayenne",
     "phonetic": "/kaɪˈen ˈpepər/",
     "pos": "noun",
     "topic": "vegetables"
@@ -20924,7 +20924,7 @@
   },
   {
     "term": "shiitake mushroom",
-    "meaning": "jamur shitake",
+    "meaning": "jamur shiitake",
     "phonetic": "/ʃɪˈtɑːki ˈmʌʃruːm/",
     "pos": "noun",
     "topic": "vegetables"
@@ -22478,7 +22478,7 @@
   },
   {
     "term": "flat tire",
-    "meaning": "ban kempes, ban bocor",
+    "meaning": "ban kempis, ban bocor",
     "phonetic": "/flæt ˈtaɪər/",
     "pos": "noun",
     "topic": "transportation"
@@ -24249,7 +24249,7 @@
   },
   {
     "term": "poach",
-    "meaning": "merebus tanpa cangkang",
+    "meaning": "merebus lembut",
     "phonetic": "/poʊtʃ/",
     "pos": "verb",
     "topic": "cooking"
@@ -24298,7 +24298,7 @@
   },
   {
     "term": "whisking",
-    "meaning": "mengocok cepat",
+    "meaning": "pengocokan cepat",
     "phonetic": "/ˈwɪskɪŋ/",
     "pos": "noun",
     "topic": "cooking"
@@ -24599,7 +24599,7 @@
   },
   {
     "term": "chilly",
-    "meaning": "dingin menusuk",
+    "meaning": "agak dingin, dingin",
     "phonetic": "/ˈtʃɪli/",
     "pos": "adjective",
     "topic": "weather"
@@ -25173,7 +25173,7 @@
   },
   {
     "term": "banker",
-    "meaning": "pegawai bank",
+    "meaning": "bankir",
     "phonetic": "/ˈbæŋkər/",
     "pos": "noun",
     "topic": "occupations"
@@ -25369,7 +25369,7 @@
   },
   {
     "term": "stretch body",
-    "meaning": "peregangan tubuh",
+    "meaning": "meregangkan tubuh",
     "phonetic": "/stretʃ ˈbɒdi/",
     "pos": "verb",
     "topic": "daily_activities"
@@ -25971,7 +25971,7 @@
   },
   {
     "term": "heartburn",
-    "meaning": "maag, asam lambung naik",
+    "meaning": "panas di dada, asam lambung naik",
     "phonetic": "/ˈhɑːrtbɜːrn/",
     "pos": "noun",
     "topic": "health"
@@ -26580,7 +26580,7 @@
   },
   {
     "term": "diagonal",
-    "meaning": "garis miring, diagonal",
+    "meaning": "miring, diagonal",
     "phonetic": "/daɪˈæɡənəl/",
     "pos": "adjective",
     "topic": "shapes"
@@ -26776,9 +26776,9 @@
   },
   {
     "term": "yearly",
-    "meaning": "setiap tahun",
+    "meaning": "tahunan, setiap tahun",
     "phonetic": "/ˈjɪərli/",
-    "pos": "adverb",
+    "pos": "adjective",
     "topic": "suffix_ly"
   },
   {
@@ -27119,7 +27119,7 @@
   },
   {
     "term": "rare steak",
-    "meaning": "matang sebagian (rare)",
+    "meaning": "seperempat matang (rare)",
     "phonetic": "/reər steɪk/",
     "pos": "adjective",
     "topic": "restaurant"
@@ -27658,7 +27658,7 @@
   },
   {
     "term": "bonus pay",
-    "meaning": "tunjangan bonus",
+    "meaning": "uang bonus",
     "phonetic": "/ˈboʊnəs peɪ/",
     "pos": "noun",
     "topic": "office"
@@ -27889,7 +27889,7 @@
   },
   {
     "term": "shady",
-    "meaning": "mencurigakan tidak jujur",
+    "meaning": "mencurigakan, tidak jujur",
     "phonetic": "/ˈʃeɪdi/",
     "pos": "adjective",
     "topic": "slang"
@@ -28400,7 +28400,7 @@
   },
   {
     "term": "drought resistance",
-    "meaning": "tahan kekeringan",
+    "meaning": "ketahanan kekeringan",
     "phonetic": "/draʊt rɪˈzɪstəns/",
     "pos": "noun",
     "topic": "agriculture"

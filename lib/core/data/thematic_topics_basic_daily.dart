@@ -154,7 +154,7 @@ const List<VocabularyTopic> basicVocabularyTopics = [
       ),
       TopicWordEntry(
         english: 'grapefruit',
-        indonesian: 'jeruk bali merah, limau gedang',
+        indonesian: 'limau gedang, grapefruit',
         phonetic: '/ˈɡreɪpfruːt/',
       ),
       TopicWordEntry(
@@ -1327,7 +1327,7 @@ const List<VocabularyTopic> basicVocabularyTopics = [
       ),
       TopicWordEntry(
         english: 'royal blue',
-        indonesian: 'biru elektrik',
+        indonesian: 'biru royal, biru tua terang',
         phonetic: '/ˈrɔɪəl bluː/',
         partOfSpeech: 'adjective',
       ),
@@ -3020,7 +3020,7 @@ const List<VocabularyTopic> basicVocabularyTopics = [
       ),
       TopicWordEntry(
         english: 'zucchini',
-        indonesian: 'zukini, timun jepang',
+        indonesian: 'zukini',
         phonetic: '/zuːˈkiːni/',
       ),
       TopicWordEntry(
@@ -3267,7 +3267,7 @@ const List<VocabularyTopic> basicVocabularyTopics = [
       ),
       TopicWordEntry(
         english: 'cayenne pepper',
-        indonesian: 'cabai rawit',
+        indonesian: 'cabai cayenne',
         phonetic: '/kaɪˈen ˈpepər/',
       ),
       TopicWordEntry(
@@ -3347,7 +3347,7 @@ const List<VocabularyTopic> basicVocabularyTopics = [
       ),
       TopicWordEntry(
         english: 'shiitake mushroom',
-        indonesian: 'jamur shitake',
+        indonesian: 'jamur shiitake',
         phonetic: '/ʃɪˈtɑːki ˈmʌʃruːm/',
       ),
       TopicWordEntry(
@@ -3470,7 +3470,7 @@ const List<VocabularyTopic> basicVocabularyTopics = [
       ),
       TopicWordEntry(
         english: 'zipper',
-        indonesian: 'resleting',
+        indonesian: 'ritsleting',
         phonetic: '/ˈzɪpər/',
       ),
       TopicWordEntry(
@@ -5189,7 +5189,7 @@ const List<VocabularyTopic> basicVocabularyTopics = [
       ),
       TopicWordEntry(
         english: 'flat tire',
-        indonesian: 'ban kempes, ban bocor',
+        indonesian: 'ban kempis, ban bocor',
         phonetic: '/flæt ˈtaɪər/',
       ),
       TopicWordEntry(
@@ -7201,7 +7201,7 @@ const List<VocabularyTopic> dailyVocabularyTopics = [
       ),
       TopicWordEntry(
         english: 'poach',
-        indonesian: 'merebus tanpa cangkang',
+        indonesian: 'merebus lembut',
         phonetic: '/poʊtʃ/',
         partOfSpeech: 'verb',
       ),
@@ -7243,7 +7243,7 @@ const List<VocabularyTopic> dailyVocabularyTopics = [
       ),
       TopicWordEntry(
         english: 'whisking',
-        indonesian: 'mengocok cepat',
+        indonesian: 'pengocokan cepat',
         phonetic: '/ˈwɪskɪŋ/',
       ),
       TopicWordEntry(
@@ -7883,7 +7883,7 @@ const List<VocabularyTopic> dailyVocabularyTopics = [
       ),
       TopicWordEntry(
         english: 'chilly',
-        indonesian: 'dingin menusuk',
+        indonesian: 'agak dingin, dingin',
         phonetic: '/ˈtʃɪli/',
         partOfSpeech: 'adjective',
       ),
@@ -8537,7 +8537,7 @@ const List<VocabularyTopic> dailyVocabularyTopics = [
       ),
       TopicWordEntry(
         english: 'banker',
-        indonesian: 'pegawai bank',
+        indonesian: 'bankir',
         phonetic: '/ˈbæŋkər/',
       ),
       TopicWordEntry(
@@ -8840,7 +8840,7 @@ const List<VocabularyTopic> dailyVocabularyTopics = [
       ),
       TopicWordEntry(
         english: 'stretch body',
-        indonesian: 'peregangan tubuh',
+        indonesian: 'meregangkan tubuh',
         phonetic: '/stretʃ ˈbɒdi/',
         partOfSpeech: 'verb',
       ),
@@ -9853,7 +9853,7 @@ const List<VocabularyTopic> dailyVocabularyTopics = [
       ),
       TopicWordEntry(
         english: 'heartburn',
-        indonesian: 'maag, asam lambung naik',
+        indonesian: 'panas di dada, asam lambung naik',
         phonetic: '/ˈhɑːrtbɜːrn/',
       ),
       TopicWordEntry(

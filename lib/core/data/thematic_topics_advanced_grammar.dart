@@ -780,7 +780,7 @@ const List<VocabularyTopic> advancedVocabularyTopics = [
       ),
       TopicWordEntry(
         english: 'diagonal',
-        indonesian: 'garis miring, diagonal',
+        indonesian: 'miring, diagonal',
         phonetic: '/daɪˈæɡənəl/',
         partOfSpeech: 'adjective',
       ),
@@ -1356,9 +1356,9 @@ const List<VocabularyTopic> advancedVocabularyTopics = [
       ),
       TopicWordEntry(
         english: 'yearly',
-        indonesian: 'setiap tahun',
+        indonesian: 'tahunan, setiap tahun',
         phonetic: '/ˈjɪərli/',
-        partOfSpeech: 'adverb',
+        partOfSpeech: 'adjective',
       ),
       TopicWordEntry(
         english: 'officially',
@@ -1643,7 +1643,7 @@ const List<VocabularyTopic> advancedVocabularyTopics = [
       ),
       TopicWordEntry(
         english: 'highway',
-        indonesian: 'jalan tol',
+        indonesian: 'jalan raya utama',
         phonetic: '/ˈhaɪweɪ/',
       ),
       TopicWordEntry(
@@ -1973,7 +1973,7 @@ const List<VocabularyTopic> advancedVocabularyTopics = [
       ),
       TopicWordEntry(
         english: 'rare steak',
-        indonesian: 'matang sebagian (rare)',
+        indonesian: 'seperempat matang (rare)',
         phonetic: '/reər steɪk/',
         partOfSpeech: 'adjective',
       ),
@@ -2606,7 +2606,7 @@ const List<VocabularyTopic> advancedVocabularyTopics = [
       ),
       TopicWordEntry(
         english: 'stapler',
-        indonesian: 'alat jepit kertas, staples',
+        indonesian: 'stapler, hekter',
         phonetic: '/ˈsteɪplər/',
       ),
       TopicWordEntry(
@@ -2736,7 +2736,7 @@ const List<VocabularyTopic> advancedVocabularyTopics = [
       ),
       TopicWordEntry(
         english: 'bonus pay',
-        indonesian: 'tunjangan bonus',
+        indonesian: 'uang bonus',
         phonetic: '/ˈboʊnəs peɪ/',
       ),
       TopicWordEntry(
@@ -3034,13 +3034,13 @@ const List<VocabularyTopic> advancedVocabularyTopics = [
       ),
       TopicWordEntry(
         english: 'extra',
-        indonesian: 'tambahan, ekstra',
+        indonesian: 'berlebihan, lebay',
         phonetic: '/ˈekstrə/',
         partOfSpeech: 'adjective',
       ),
       TopicWordEntry(
         english: 'basic',
-        indonesian: 'dasar, pokok',
+        indonesian: 'pasaran, biasa saja',
         phonetic: '/ˈbeɪsɪk/',
         partOfSpeech: 'adjective',
       ),
@@ -3199,7 +3199,7 @@ const List<VocabularyTopic> advancedVocabularyTopics = [
       ),
       TopicWordEntry(
         english: 'shady',
-        indonesian: 'mencurigakan tidak jujur',
+        indonesian: 'mencurigakan, tidak jujur',
         phonetic: '/ˈʃeɪdi/',
         partOfSpeech: 'adjective',
       ),
@@ -3945,7 +3945,7 @@ const List<VocabularyTopic> advancedVocabularyTopics = [
       ),
       TopicWordEntry(
         english: 'drought resistance',
-        indonesian: 'tahan kekeringan',
+        indonesian: 'ketahanan kekeringan',
         phonetic: '/draʊt rɪˈzɪstəns/',
       ),
       TopicWordEntry(
@@ -4671,7 +4671,7 @@ const List<VocabularyTopic> grammarVocabularyTopics = [
       ),
       TopicWordEntry(
         english: 'across',
-        indonesian: 'menyeberang, melintasi',
+        indonesian: 'di seberang, melintasi',
         phonetic: '/əˈkrɒs/',
         partOfSpeech: 'adverb',
       ),
@@ -4981,7 +4981,7 @@ const List<VocabularyTopic> grammarVocabularyTopics = [
       ),
       TopicWordEntry(
         english: 'yuck',
-        indonesian: 'ih menjijikkan',
+        indonesian: 'ih, menjijikkan!',
         phonetic: '/jʌk/',
         partOfSpeech: 'idiom',
       ),
