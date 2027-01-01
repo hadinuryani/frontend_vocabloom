@@ -101,13 +101,29 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                           children: [
                             Padding(
                               padding: const EdgeInsets.fromLTRB(8, 4, 8, 10),
-                              child: Text(
-                                'Papan Peringkat',
-                                style: TextStyle(
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.w800,
-                                  color: palette.textPrimary,
-                                ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'Papan Peringkat',
+                                    style: TextStyle(
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.w800,
+                                      color: palette.textPrimary,
+                                    ),
+                                  ),
+                                  if (!data.isFromServer) ...[
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      'Mode offline · data komunitas lokal (tarik untuk sinkron)',
+                                      style: TextStyle(
+                                        fontSize: 11.5,
+                                        fontWeight: FontWeight.w600,
+                                        color: palette.textSecondary,
+                                      ),
+                                    ),
+                                  ],
+                                ],
                               ),
                             ),
                             for (var i = 0; i < data.entries.length; i++) ...[

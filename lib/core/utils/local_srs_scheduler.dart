@@ -49,19 +49,26 @@ abstract final class LocalSrsScheduler {
 
     switch (rating) {
       case ratingAgain:
-        lapses++;
+        if (card.stage != 'seed') {
+          lapses++;
+        }
         reps = 0;
         interval = 0;
         ef = math.max(1.3, ef - 0.2);
-        stability = math.max(0.4, interval * 0.5);
+        stability = math.max(0.4, card.stability * 0.5);
         nextDueDelta = const Duration(minutes: 10);
         scheduledDays = 0;
       case ratingHard:
-        scheduledDays = reps == 0 ? 1 : math.max(1, (interval * 1.2).round());
+        if (reps == 0) {
+          scheduledDays = 1;
+        } else {
+          final rawNext = (math.max(1, interval) * 1.2).round();
+          scheduledDays = rawNext <= interval ? interval + 1 : rawNext;
+        }
         ef = math.max(1.3, ef - 0.15);
         reps++;
         interval = scheduledDays;
-        stability = scheduledDays.toDouble();
+        stability = scheduledDays * 0.9;
         nextDueDelta = Duration(days: scheduledDays);
       case ratingEasy:
         if (reps == 0) {
@@ -69,12 +76,13 @@ abstract final class LocalSrsScheduler {
         } else if (reps == 1) {
           scheduledDays = 7;
         } else {
-          scheduledDays = math.max(1, (interval * ef * 1.3).round());
+          final rawNext = (math.max(2, interval) * ef * 1.3).round();
+          scheduledDays = rawNext <= interval ? interval + 2 : rawNext;
         }
-        ef = math.min(3.0, ef + 0.15);
+        ef = math.min(3.2, ef + 0.15);
         reps++;
         interval = scheduledDays;
-        stability = scheduledDays * 1.2;
+        stability = scheduledDays * 1.25;
         nextDueDelta = Duration(days: scheduledDays);
       default: // ratingGood
         if (reps == 0) {
@@ -82,7 +90,8 @@ abstract final class LocalSrsScheduler {
         } else if (reps == 1) {
           scheduledDays = 3;
         } else {
-          scheduledDays = math.max(1, (interval * ef).round());
+          final rawNext = (math.max(1, interval) * ef).round();
+          scheduledDays = rawNext <= interval ? interval + 1 : rawNext;
         }
         reps++;
         interval = scheduledDays;

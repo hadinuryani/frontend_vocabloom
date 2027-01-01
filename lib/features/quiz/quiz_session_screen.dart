@@ -215,6 +215,9 @@ class _QuizSessionScreenState extends State<QuizSessionScreen> {
       reviewMode: 'typing',
       durationMs: elapsedMs,
     );
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _keyboardFocusNode.requestFocus();
+    });
   }
 
   void _nextQuestion() {

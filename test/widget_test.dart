@@ -39,8 +39,16 @@ void main() {
       // Mid-animation frame check
       await tester.pump(const Duration(milliseconds: 900));
 
-      // Advance past the 2.65s splash timer -> lands directly on Beranda
+      // Advance past the 2.65s splash timer -> lands on Onboarding for fresh install
       await tester.pump(const Duration(seconds: 2));
+      await tester.pump(const Duration(milliseconds: 350));
+
+      expect(find.byKey(const Key('onboarding_screen')), findsOneWidget);
+      expect(find.byKey(const Key('onboarding_skip_btn')), findsOneWidget);
+
+      // Tapping 'Lewati' opens Home directly
+      await tester.tap(find.byKey(const Key('onboarding_skip_btn')));
+      await tester.pump();
       await tester.pump(const Duration(milliseconds: 350));
 
       expect(find.text('Mulai Sesi Hafalan'), findsOneWidget);
@@ -65,7 +73,11 @@ void main() {
         tester.view.devicePixelRatio = 1.0;
 
         await tester.pumpWidget(
-          VocabloomApp(controller: controller, skipSplash: true),
+          VocabloomApp(
+            controller: controller,
+            skipSplash: true,
+            skipOnboarding: true,
+          ),
         );
         await advance();
 
@@ -267,6 +279,15 @@ void main() {
           if (find.text('Kuis Selesai!').evaluate().isNotEmpty) break;
           await tester.tap(find.byKey(const Key('quiz_option_A')));
           await advance();
+          if (find
+              .byKey(const Key('tree_level_up_continue_btn'))
+              .evaluate()
+              .isNotEmpty) {
+            await tester.tap(
+              find.byKey(const Key('tree_level_up_continue_btn')),
+            );
+            await advance();
+          }
           await tester.tap(find.byKey(const Key('quiz_next_btn')));
           await advance();
         }
@@ -881,7 +902,11 @@ void main() {
             textScaler: TextScaler.linear(1.6),
             disableAnimations: true,
           ),
-          child: VocabloomApp(controller: controller, skipSplash: true),
+          child: VocabloomApp(
+            controller: controller,
+            skipSplash: true,
+            skipOnboarding: true,
+          ),
         ),
       );
       await tester.pumpAndSettle();
@@ -966,8 +991,12 @@ void main() {
   });
 
   testWidgets(
-    'First-launch nickname prompt updates header to Welcome <Name> and persists locally',
+    'First-launch 4-slide Onboarding introduces features, saves nickname, and is skipped on restart',
     (WidgetTester tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+
       final sharedStore = MemoryStateStore();
       final controller = VocabloomController(store: sharedStore)..ensureReady();
 
@@ -981,23 +1010,45 @@ void main() {
       );
       await advance();
 
-      expect(find.text('Welcome, Learner'), findsOneWidget);
-      expect(find.byKey(const Key('welcome_name_prompt_card')), findsOneWidget);
+      // Slide 1 -> 2 -> 3 -> 4 (Nickname)
+      expect(find.byKey(const Key('onboarding_slide_0')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('onboarding_next_btn')));
+      await advance();
+      expect(find.byKey(const Key('onboarding_slide_1')), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('onboarding_next_btn')));
+      await advance();
+      expect(find.byKey(const Key('onboarding_slide_2')), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('onboarding_next_btn')));
+      await advance();
+      expect(find.byKey(const Key('onboarding_slide_3')), findsOneWidget);
+      expect(find.text('Pratinjau sapaan: Welcome, Learner'), findsOneWidget);
 
       await tester.enterText(
-        find.byKey(const Key('welcome_name_input')),
+        find.byKey(const Key('onboarding_name_input')),
         'Ahmad Hadi',
       );
-      await tester.tap(find.byKey(const Key('welcome_name_save_btn')));
+      await tester.pump();
+      expect(find.text('Pratinjau sapaan: Welcome, Ahmad'), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('onboarding_start_btn')));
       await advance();
 
+      expect(find.byKey(const Key('onboarding_screen')), findsNothing);
       expect(find.text('Welcome, Ahmad'), findsOneWidget);
-      expect(find.byKey(const Key('welcome_name_prompt_card')), findsNothing);
 
-      // Re-open with persisted storage -> keeps Welcome, Ahmad and does not re-prompt
+      // Re-open with persisted storage -> skips Onboarding and keeps Welcome, Ahmad
       final restored = VocabloomController(store: sharedStore)..ensureReady();
-      expect(restored.shouldPromptDisplayName, isFalse);
+      expect(restored.shouldShowOnboarding, isFalse);
       expect(restored.displayFirstName, 'Ahmad');
+
+      await tester.pumpWidget(
+        VocabloomApp(controller: restored, skipSplash: true),
+      );
+      await advance();
+      expect(find.byKey(const Key('onboarding_screen')), findsNothing);
+      expect(find.text('Welcome, Ahmad'), findsOneWidget);
     },
   );
 
@@ -1150,7 +1201,11 @@ void main() {
       }
 
       await tester.pumpWidget(
-        VocabloomApp(controller: controller, skipSplash: true),
+        VocabloomApp(
+          controller: controller,
+          skipSplash: true,
+          skipOnboarding: true,
+        ),
       );
       await advance();
 
@@ -1179,6 +1234,13 @@ void main() {
         );
       }
       await advance();
+      if (find
+          .byKey(const Key('tree_level_up_continue_btn'))
+          .evaluate()
+          .isNotEmpty) {
+        await tester.tap(find.byKey(const Key('tree_level_up_continue_btn')));
+        await advance();
+      }
 
       await tester.tap(find.byKey(const Key('profile_leaderboard_btn')));
       await advance();
@@ -1246,6 +1308,115 @@ void main() {
         find.byType(QuizSessionScreen),
       );
       expect(session.questionLimit, 25);
+    },
+  );
+
+  test('SRS scheduler protects seed lapses, halves stability on Again, and excludes future cards from dueNowCount', () async {
+    final now = DateTime.utc(2026, 12, 28, 10, 0);
+
+    const seedCard = VocabCard(
+      id: 1,
+      englishTerm: 'diligent',
+      indonesianMeaning: 'rajin',
+      partOfSpeech: 'adjective',
+    );
+    final seedAgain = LocalSrsScheduler.scheduleCard(
+      seedCard,
+      LocalSrsScheduler.ratingAgain,
+      now,
+    );
+    expect(seedAgain.card.lapses, 0);
+    expect(seedAgain.card.stability, 0.4);
+
+    const matureCard = VocabCard(
+      id: 2,
+      englishTerm: 'endure',
+      indonesianMeaning: 'bertahan',
+      partOfSpeech: 'verb',
+      stage: 'bud',
+      stability: 10.0,
+      intervalDays: 10,
+      repetitions: 3,
+    );
+    final matureAgain = LocalSrsScheduler.scheduleCard(
+      matureCard,
+      LocalSrsScheduler.ratingAgain,
+      now,
+    );
+    expect(matureAgain.card.lapses, 1);
+    expect(matureAgain.card.stability, 5.0);
+
+    final controller = VocabloomController(store: MemoryStateStore())
+      ..ensureReady();
+    final dueBefore = controller.garden!.dueNowCount;
+
+    await controller.submitReview(
+      cardId: 202,
+      rating: LocalSrsScheduler.ratingGood,
+      reviewMode: 'flip',
+    );
+    expect(controller.garden!.dueNowCount, dueBefore);
+  });
+
+  testWidgets(
+    'Tree level-up triggers animated growth popup and opens 10-stage sheet',
+    (WidgetTester tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+
+      final controller = VocabloomController(store: MemoryStateStore())
+        ..startLocalPractice(direction: 'mixed', asGuest: true);
+
+      await tester.pumpWidget(
+        VocabloomApp(
+          controller: controller,
+          skipSplash: true,
+          skipOnboarding: true,
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+
+      // Starts at 3/14 (21% -> Lv. 3). Reviewing 1 new card (4/14 = 28%) stays Lv. 3 -> no popup.
+      await controller.submitReview(
+        cardId: 201,
+        rating: LocalSrsScheduler.ratingGood,
+        reviewMode: 'flip',
+      );
+      await tester.pump(const Duration(milliseconds: 450));
+      expect(find.byKey(const Key('tree_level_up_dialog')), findsNothing);
+
+      // Reviewing a 2nd new card reaches 5/14 (35% -> Lv. 4 Bibit Berdaun) -> triggers animated popup!
+      await controller.submitReview(
+        cardId: 202,
+        rating: LocalSrsScheduler.ratingGood,
+        reviewMode: 'flip',
+      );
+      await tester.pump(const Duration(milliseconds: 350));
+      await tester.pump(const Duration(milliseconds: 400));
+
+      expect(find.byKey(const Key('tree_level_up_dialog')), findsOneWidget);
+      expect(find.text('POHON TUMBUH!'), findsOneWidget);
+      expect(find.text('Lv. 3'), findsOneWidget);
+      expect(find.text('Lv. 4'), findsOneWidget);
+      expect(
+        tester
+            .widget<Text>(find.byKey(const Key('tree_level_up_stage_name')))
+            .data,
+        'Bibit Berdaun',
+      );
+
+      // Advance through full 1.45s growth & burst animation cleanly
+      await tester.pump(const Duration(milliseconds: 1200));
+
+      // Tapping 'Lihat 10 Tahap Pohon' dismisses popup and opens roadmap sheet
+      await tester.tap(find.byKey(const Key('tree_level_up_stages_btn')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 420));
+
+      expect(find.byKey(const Key('tree_level_up_dialog')), findsNothing);
+      expect(find.text('Perkembangan Pohon (10 Level)'), findsOneWidget);
     },
   );
 }

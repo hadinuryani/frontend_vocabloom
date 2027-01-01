@@ -5,8 +5,11 @@ import 'package:material_ui/material_ui.dart';
 import 'core/api/vocabloom_controller.dart';
 import 'core/theme/vocabloom_theme.dart';
 import 'core/widgets/theme_transition_scope.dart';
+import 'core/widgets/tree_level_up_dialog.dart';
 import 'core/widgets/vocabloom_brand.dart';
+import 'core/widgets/vocabloom_tree.dart';
 import 'features/garden/garden_screen.dart';
+import 'features/onboarding/onboarding_screen.dart';
 import 'features/pos/part_of_speech_screen.dart';
 import 'features/profile/profile_screen.dart';
 import 'features/quiz/quiz_hub_screen.dart';
@@ -17,25 +20,90 @@ void main() {
 }
 
 class VocabloomApp extends StatefulWidget {
-  const VocabloomApp({super.key, this.controller, this.skipSplash = false});
+  const VocabloomApp({
+    super.key,
+    this.controller,
+    this.skipSplash = false,
+    this.skipOnboarding = false,
+  });
 
   final VocabloomController? controller;
   final bool skipSplash;
+  final bool skipOnboarding;
 
   @override
   State<VocabloomApp> createState() => _VocabloomAppState();
 }
 
 class _VocabloomAppState extends State<VocabloomApp> {
+  final GlobalKey<NavigatorState> _navigatorKey = GlobalKey<NavigatorState>();
   late final VocabloomController _controller;
+  late final bool _ownsController;
   late bool _showSplash;
+  Timer? _levelUpTimer;
+  bool _showingLevelUpDialog = false;
 
   @override
   void initState() {
     super.initState();
-    _controller = widget.controller ?? VocabloomController();
-    unawaited(_controller.bootstrapLocalFirst());
     _showSplash = !widget.skipSplash;
+    _ownsController = widget.controller == null;
+    _controller = widget.controller ?? VocabloomController();
+    _controller.addListener(_scheduleLevelUpCheck);
+    unawaited(_controller.bootstrapLocalFirst());
+  }
+
+  @override
+  void dispose() {
+    _levelUpTimer?.cancel();
+    _controller.removeListener(_scheduleLevelUpCheck);
+    if (_ownsController) {
+      _controller.dispose();
+    }
+    super.dispose();
+  }
+
+  void _scheduleLevelUpCheck() {
+    if (!mounted ||
+        _showSplash ||
+        (!widget.skipOnboarding && _controller.shouldShowOnboarding) ||
+        _showingLevelUpDialog ||
+        _controller.pendingLevelUp == null) {
+      return;
+    }
+    if (_levelUpTimer?.isActive ?? false) return;
+
+    _levelUpTimer = Timer(const Duration(milliseconds: 260), () {
+      unawaited(_presentPendingLevelUp());
+    });
+  }
+
+  Future<void> _presentPendingLevelUp() async {
+    if (!mounted || _showSplash || _showingLevelUpDialog) return;
+    final navContext = _navigatorKey.currentContext;
+    if (navContext == null || !navContext.mounted) return;
+
+    final event = _controller.takePendingLevelUp();
+    if (event == null) return;
+
+    _showingLevelUpDialog = true;
+    try {
+      await showTreeLevelUpDialog(
+        navContext,
+        event: event,
+        onInspectStages: () {
+          final ctx = _navigatorKey.currentContext;
+          if (ctx != null && ctx.mounted) {
+            unawaited(showTreeGrowthSheet(ctx, tree: event.tree));
+          }
+        },
+      );
+    } finally {
+      _showingLevelUpDialog = false;
+      if (mounted && _controller.pendingLevelUp != null) {
+        _scheduleLevelUpCheck();
+      }
+    }
   }
 
   @override
@@ -45,27 +113,58 @@ class _VocabloomAppState extends State<VocabloomApp> {
         return ListenableBuilder(
           listenable: _controller,
           builder: (context, _) {
+            final showOnboarding =
+                !widget.skipOnboarding && _controller.shouldShowOnboarding;
+            final reduceMotion =
+                MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+
+            final Widget activeHome;
+            if (_showSplash) {
+              activeHome = SplashScreen(
+                key: const ValueKey<String>('splash'),
+                onFinished: () {
+                  if (mounted) {
+                    setState(() => _showSplash = false);
+                    _scheduleLevelUpCheck();
+                  }
+                },
+              );
+            } else if (showOnboarding) {
+              activeHome = OnboardingScreen(
+                key: const ValueKey<String>('onboarding'),
+                onComplete: ({String? displayName, bool skipName = false}) {
+                  unawaited(
+                    _controller.completeOnboarding(
+                      displayName: displayName,
+                      skipName: skipName,
+                    ),
+                  );
+                },
+              );
+            } else {
+              activeHome = _AdaptiveMainShell(
+                key: const ValueKey<String>('main_shell'),
+                controller: _controller,
+              );
+            }
+
             return MaterialApp(
+              navigatorKey: _navigatorKey,
               title: 'Vocabloom',
               debugShowCheckedModeBanner: false,
               themeMode: _controller.themeMode,
               theme: VocabloomTheme.light(),
               darkTheme: VocabloomTheme.dark(),
-              themeAnimationDuration:
-                  (isCircularRevealing ||
-                      (MediaQuery.maybeDisableAnimationsOf(context) ?? false))
+              themeAnimationDuration: (isCircularRevealing || reduceMotion)
                   ? Duration.zero
                   : const Duration(milliseconds: 360),
               themeAnimationCurve: Curves.easeInOutCubic,
-              home: _showSplash
-                  ? SplashScreen(
-                      onFinished: () {
-                        if (mounted) {
-                          setState(() => _showSplash = false);
-                        }
-                      },
-                    )
-                  : _AdaptiveMainShell(controller: _controller),
+              home: AnimatedSwitcher(
+                duration: reduceMotion
+                    ? Duration.zero
+                    : const Duration(milliseconds: 300),
+                child: activeHome,
+              ),
             );
           },
         );
@@ -75,7 +174,7 @@ class _VocabloomAppState extends State<VocabloomApp> {
 }
 
 class _AdaptiveMainShell extends StatefulWidget {
-  const _AdaptiveMainShell({required this.controller});
+  const _AdaptiveMainShell({super.key, required this.controller});
 
   final VocabloomController controller;
 

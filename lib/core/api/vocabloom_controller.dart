@@ -48,6 +48,7 @@ class VocabloomController extends ChangeNotifier {
   bool _busy = false;
   bool _isSyncing = false;
   bool _isDarkMode = false;
+  bool _hasCompletedOnboarding = false;
   bool _hasCompletedNamePrompt = false;
   bool _catalogHydrated = false;
   bool _hasHydratedCloudProgress = false;
@@ -57,9 +58,11 @@ class VocabloomController extends ChangeNotifier {
   int _serverCatalogTotal = 0;
   DateTime? _lastSyncedAt;
   Future<bool>? _activeSyncFuture;
+  TreeLevelUpEvent? _pendingLevelUp;
 
   // Authoritative local catalog + SRS state on the device
   final List<VocabCard> _localCards = [];
+  final Set<String> _bundledTerms = {};
   final Map<String, VocabCard> _deltaCatalogCards = {};
   final Set<String> _removedCatalogTerms = {};
   final List<PendingGuestReview> _pendingGuestReviews = [];
@@ -71,20 +74,22 @@ class VocabloomController extends ChangeNotifier {
   String get baseUrl => _api.baseUrl;
   int get pendingGuestSyncCount => _pendingGuestReviews.length;
   int get localCatalogCount => _localCards.length;
-  bool get isAuthenticated => _user != null;
   bool get isCloudConnected => !_isGuest && _api.token != null;
+
+  @override
+  void dispose() {
+    _api.close();
+    super.dispose();
+  }
+
   bool get isGuest => _isGuest;
   bool get isOfflineDemo => _isOfflineDemo;
   bool get isBusy => _busy;
   bool get isSyncing => _isSyncing;
   bool get isDarkMode => _isDarkMode;
-  bool get shouldPromptDisplayName {
-    if (_hasCompletedNamePrompt || !_isGuest || _localReviewedToday > 0) {
-      return false;
-    }
-    final name = _user?.name.trim() ?? '';
-    return name.isEmpty || name == 'Tamu';
-  }
+  bool get shouldShowOnboarding =>
+      !_hasCompletedOnboarding && _isGuest && _localReviewedToday == 0;
+  bool get hasCompletedOnboarding => _hasCompletedOnboarding;
 
   String get displayFirstName {
     final trimmed = _user?.name.trim() ?? '';
@@ -97,6 +102,13 @@ class VocabloomController extends ChangeNotifier {
   String? get errorMessage => _errorMessage;
   VocabUser? get user => _user;
   GardenOverview? get garden => _garden;
+  TreeLevelUpEvent? get pendingLevelUp => _pendingLevelUp;
+
+  TreeLevelUpEvent? takePendingLevelUp() {
+    final event = _pendingLevelUp;
+    _pendingLevelUp = null;
+    return event;
+  }
 
   TreeGrowth get treeGrowth =>
       _garden?.treeGrowth ??
@@ -146,15 +158,16 @@ class VocabloomController extends ChangeNotifier {
       };
       final merged = <VocabCard>[];
       final seenTerms = <String>{};
+      final bundledTerms = <String>{};
 
       var idx = 1;
       for (final item in decoded) {
         if (item is! Map<String, dynamic>) continue;
         final seedCard = VocabCard.fromCatalogJson(item, fallbackId: idx++);
         final key = seedCard.normalizedTerm;
-        if (key.isEmpty ||
-            _removedCatalogTerms.contains(key) ||
-            !seenTerms.add(key)) {
+        if (key.isEmpty) continue;
+        bundledTerms.add(key);
+        if (_removedCatalogTerms.contains(key) || !seenTerms.add(key)) {
           continue;
         }
         final resolved = _mergeCatalogWithExisting(
@@ -167,9 +180,9 @@ class VocabloomController extends ChangeNotifier {
       // Include starter words, thematic topic words, and any Admin-added cards.
       for (final topicCard in _allThematicSeedCards()) {
         final key = topicCard.normalizedTerm;
-        if (key.isEmpty ||
-            _removedCatalogTerms.contains(key) ||
-            !seenTerms.add(key)) {
+        if (key.isEmpty) continue;
+        bundledTerms.add(key);
+        if (_removedCatalogTerms.contains(key) || !seenTerms.add(key)) {
           continue;
         }
         merged.add(_mergeCatalogWithExisting(topicCard, existingByTerm[key]));
@@ -198,6 +211,17 @@ class VocabloomController extends ChangeNotifier {
           merged.add(adminCard);
         }
       }
+
+      for (final starterCard in DemoVocabularySeed.cards()) {
+        if (starterCard.normalizedTerm.isNotEmpty) {
+          bundledTerms.add(starterCard.normalizedTerm);
+        }
+      }
+
+      _bundledTerms
+        ..clear()
+        ..addAll(bundledTerms);
+      _deltaCatalogCards.removeWhere((term, _) => _bundledTerms.contains(term));
 
       _localCards
         ..clear()
@@ -277,6 +301,8 @@ class VocabloomController extends ChangeNotifier {
     _user = res.user;
     _isOfflineDemo = false;
     _isGuest = false;
+    _hasCompletedOnboarding = true;
+    _hasCompletedNamePrompt = true;
     _hasHydratedCloudProgress = false;
     if (_pendingGuestReviews.isNotEmpty) {
       _syncPendingIsFirstGuestMerge = true;
@@ -289,6 +315,7 @@ class VocabloomController extends ChangeNotifier {
 
   void startLocalPractice({String direction = 'mixed', bool asGuest = true}) {
     _errorMessage = null;
+    _pendingLevelUp = null;
     _api.token = null;
     _serverOverview = null;
     _isOfflineDemo = true;
@@ -305,6 +332,8 @@ class VocabloomController extends ChangeNotifier {
     } catch (_) {
       // Offline logout still succeeds cleanly on device.
     }
+    _errorMessage = null;
+    _pendingLevelUp = null;
     _api.token = null;
     _isOfflineDemo = true;
     _isGuest = true;
@@ -513,6 +542,15 @@ class VocabloomController extends ChangeNotifier {
         } catch (_) {}
       }());
     }
+  }
+
+  Future<void> completeOnboarding({
+    String? displayName,
+    bool skipName = false,
+  }) async {
+    ensureReady();
+    _hasCompletedOnboarding = true;
+    await setDisplayName(displayName, skip: skipName);
   }
 
   Future<void> setDisplayName(String? rawName, {bool skip = false}) async {
@@ -749,11 +787,20 @@ class VocabloomController extends ChangeNotifier {
       _user = _user!.copyWith(quizPoints: _user!.quizPoints + earnedPoints);
     }
 
+    final previousLevel = _garden?.treeGrowth.level ?? 1;
     _rebuildLocalOverview(
       incrementReview: true,
       isCorrectReview: rating >= 3,
       wasNewWord: wasNewWord,
     );
+    final nextTree = _garden?.treeGrowth;
+    if (nextTree != null && nextTree.level > previousLevel) {
+      _pendingLevelUp = TreeLevelUpEvent(
+        fromLevel: _pendingLevelUp?.fromLevel ?? previousLevel,
+        toLevel: nextTree.level,
+        tree: nextTree,
+      );
+    }
     _persistLocalState();
     notifyListeners();
 
@@ -939,6 +986,9 @@ class VocabloomController extends ChangeNotifier {
   }
 
   bool _hasBundledTerm(String normalizedTerm) {
+    if (_bundledTerms.contains(normalizedTerm)) {
+      return true;
+    }
     return DemoVocabularySeed.cards().any(
       (c) => c.normalizedTerm == normalizedTerm,
     );
@@ -968,7 +1018,7 @@ class VocabloomController extends ChangeNotifier {
       remote = null;
     }
 
-    final rawEntries = remote != null && remote.entries.isNotEmpty
+    final rawEntries = remote != null
         ? List<LeaderboardEntry>.from(remote.entries)
         : _offlineCommunityLeaderboardSeed();
 
@@ -1099,6 +1149,7 @@ class VocabloomController extends ChangeNotifier {
       ..addAll(DemoVocabularySeed.cards());
 
     _dailyStats.clear();
+    _hasCompletedOnboarding = !asGuest;
     _hasCompletedNamePrompt = !asGuest;
     _localReviewedToday = 0;
     _localNewLearnedToday = 0;
@@ -1144,6 +1195,7 @@ class VocabloomController extends ChangeNotifier {
         'auth_token': _isGuest ? null : _api.token,
         'is_guest': _isGuest,
         'is_dark_mode': _isDarkMode,
+        'has_completed_onboarding': _hasCompletedOnboarding,
         'has_completed_name_prompt': _hasCompletedNamePrompt,
         'reviewed_today': _localReviewedToday,
         'new_learned_today': _localNewLearnedToday,
@@ -1303,6 +1355,12 @@ class VocabloomController extends ChangeNotifier {
           (!_isGuest ||
               _localReviewedToday > 0 ||
               (restoredUserName.isNotEmpty && restoredUserName != 'Tamu'));
+      _hasCompletedOnboarding =
+          (decoded['has_completed_onboarding'] as bool?) ??
+          (_hasCompletedNamePrompt ||
+              !_isGuest ||
+              _localReviewedToday > 0 ||
+              (restoredUserName.isNotEmpty && restoredUserName != 'Tamu'));
       _localNewLearnedToday =
           (decoded['new_learned_today'] as num?)?.toInt() ?? 0;
       _lastStudiedDate = (decoded['last_studied_date'] as String?) ?? '';
@@ -1384,7 +1442,7 @@ class VocabloomController extends ChangeNotifier {
       }
     }
 
-    int seed = 0, sprout = 0, bud = 0, bloom = 0, wilted = 0;
+    int seed = 0, sprout = 0, bud = 0, bloom = 0, wilted = 0, dueNow = 0;
     final posCounts = {for (final c in PartOfSpeechCatalog.all) c.key: 0};
     final posLearnedCounts = {
       for (final c in PartOfSpeechCatalog.all) c.key: 0,
@@ -1392,6 +1450,9 @@ class VocabloomController extends ChangeNotifier {
 
     for (final c in _localCards) {
       final stage = c.effectiveStageAt(nowUtc);
+      if (c.stage != 'seed' && (c.dueAt == null || !c.dueAt!.isAfter(nowUtc))) {
+        dueNow++;
+      }
       final key = c.partOfSpeech.toLowerCase();
       if (posCounts.containsKey(key)) {
         posCounts[key] = (posCounts[key] ?? 0) + 1;
@@ -1464,7 +1525,7 @@ class VocabloomController extends ChangeNotifier {
       newLearnedToday: useServerStats
           ? math.max(_serverOverview!.newLearnedToday, _localNewLearnedToday)
           : _localNewLearnedToday,
-      dueNowCount: sprout + wilted,
+      dueNowCount: dueNow,
       accuracyPercent: useServerStats
           ? _serverOverview!.accuracyPercent
           : realLocalAccuracy,

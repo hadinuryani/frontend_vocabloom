@@ -218,7 +218,7 @@ class _VocabloomTreeAvatarState extends State<VocabloomTreeAvatar>
   }
 }
 
-/// Opens a bottom sheet showing the automatic 5-stage tree growth roadmap & current progress.
+/// Opens a bottom sheet showing the automatic 10-stage tree growth roadmap & current progress.
 Future<void> showTreeGrowthSheet(
   BuildContext context, {
   required TreeGrowth tree,

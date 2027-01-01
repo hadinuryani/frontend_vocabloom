@@ -180,87 +180,6 @@ class VocabloomApiClient {
         .toList();
   }
 
-  Future<List<QuizQuestion>> fetchQuizQuestions({
-    String? partOfSpeech,
-    String? topic,
-    String direction = 'mixed',
-    int limit = 15,
-  }) async {
-    final posFilter = partOfSpeech?.trim().toLowerCase();
-    final topicFilter = topic?.trim().toLowerCase();
-    final query = <String, String>{
-      if (posFilter != null && posFilter.isNotEmpty)
-        'part_of_speech': posFilter,
-      if (topicFilter != null && topicFilter.isNotEmpty) 'topic': topicFilter,
-      if (direction.isNotEmpty) 'direction': direction,
-      'limit': '$limit',
-    };
-    final uri = Uri.parse('$baseUrl/quiz/questions')
-        .replace(queryParameters: query);
-    final res = await _http
-        .get(uri, headers: _headers)
-        .timeout(const Duration(seconds: 6));
-    if (res.statusCode != 200) return const [];
-    final map = _decodeMap(res.body);
-    final raw = (map['questions'] as List<dynamic>?) ?? const [];
-    return raw
-        .map((e) => QuizQuestion.fromJson(e as Map<String, dynamic>))
-        .toList();
-  }
-
-  Future<List<StudyQueueItem>> fetchStudyQueue({
-    required String direction,
-    String? partOfSpeech,
-    String? topic,
-  }) async {
-    final posFilter = partOfSpeech?.trim().toLowerCase();
-    final topicFilter = topic?.trim().toLowerCase();
-    final query = <String, String>{
-      if (direction.isNotEmpty) 'direction': direction,
-      if (posFilter != null && posFilter.isNotEmpty)
-        'part_of_speech': posFilter,
-      if (topicFilter != null && topicFilter.isNotEmpty) 'topic': topicFilter,
-    };
-    final uri = Uri.parse('$baseUrl/study/queue')
-        .replace(queryParameters: query);
-    final res = await _http
-        .get(uri, headers: _headers)
-        .timeout(const Duration(seconds: 6));
-    if (res.statusCode != 200) return const [];
-    final map = _decodeMap(res.body);
-    final raw = (map['items'] as List<dynamic>?) ?? const [];
-    return raw
-        .map((e) => StudyQueueItem.fromJson(e as Map<String, dynamic>))
-        .toList();
-  }
-
-  Future<ReviewOutcome?> submitReview({
-    required int cardId,
-    required int rating,
-    required String direction,
-    required String reviewMode,
-    required int durationMs,
-  }) async {
-    final res = await _http
-        .post(
-          Uri.parse('$baseUrl/study/reviews'),
-          headers: _headers,
-          body: jsonEncode({
-            'card_id': cardId,
-            'rating': rating,
-            'direction': direction,
-            'review_mode': reviewMode,
-            'duration_ms': durationMs,
-          }),
-        )
-        .timeout(const Duration(seconds: 6));
-
-    if (res.statusCode != 200) return null;
-    final map = _decodeMap(res.body);
-    if (map.isEmpty) return null;
-    return ReviewOutcome.fromJson(map);
-  }
-
   Future<CatalogSyncResult?> fetchCatalog({String? updatedSince}) async {
     final since = updatedSince?.trim();
     final uri = Uri.parse('$baseUrl/catalog').replace(
@@ -307,18 +226,14 @@ class VocabloomApiClient {
     return _decodeMap(res.body);
   }
 
-  Future<int?> syncGuestReviews(
-    List<PendingGuestReview> reviews, {
-    String mode = 'merge_new',
-  }) async {
-    final map = await syncReviewsBatch(reviews, mode: mode);
-    if (map == null) return null;
-    return (map['synced_count'] as num?)?.toInt() ?? 0;
-  }
-
   Map<String, dynamic> _decodeMap(String raw) {
     if (raw.isEmpty) return const {};
     final decoded = jsonDecode(raw);
     return decoded is Map<String, dynamic> ? decoded : const {};
+  }
+
+  void close() {
+    _lazyHttp?.close();
+    _lazyHttp = null;
   }
 }

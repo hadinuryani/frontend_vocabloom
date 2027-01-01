@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/api/vocabloom_controller.dart';
-import '../../core/theme/vocabloom_theme.dart';
 import '../../core/widgets/tactile_components.dart';
 import '../../core/widgets/vocabloom_tree.dart';
 import '../quiz/quiz_session_screen.dart';
@@ -87,13 +86,6 @@ class GardenScreen extends StatelessWidget {
                     showTreeGrowthSheet(context, tree: garden.treeGrowth),
                 onToggleTheme: controller.toggleDarkMode,
               ),
-              if (controller.shouldPromptDisplayName) ...[
-                const SizedBox(height: 16),
-                _WelcomeNamePromptCard(
-                  onSave: controller.setDisplayName,
-                  onSkip: () => controller.setDisplayName(null, skip: true),
-                ),
-              ],
               const SizedBox(height: 20),
               DailyStudyHero(
                 garden: garden,
@@ -166,125 +158,6 @@ class GardenScreen extends StatelessWidget {
             ],
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _WelcomeNamePromptCard extends StatefulWidget {
-  const _WelcomeNamePromptCard({required this.onSave, required this.onSkip});
-
-  final ValueChanged<String> onSave;
-  final VoidCallback onSkip;
-
-  @override
-  State<_WelcomeNamePromptCard> createState() => _WelcomeNamePromptCardState();
-}
-
-class _WelcomeNamePromptCardState extends State<_WelcomeNamePromptCard> {
-  final TextEditingController _nameCtrl = TextEditingController();
-
-  @override
-  void dispose() {
-    _nameCtrl.dispose();
-    super.dispose();
-  }
-
-  void _submit() {
-    final text = _nameCtrl.text.trim();
-    if (text.isEmpty) return;
-    widget.onSave(text);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = VocabloomPalette.of(context);
-
-    return ElevatedSurface(
-      key: const Key('welcome_name_prompt_card'),
-      padding: const EdgeInsets.fromLTRB(18, 16, 18, 14),
-      borderColor: VocabloomColors.primaryBlue.withValues(
-        alpha: palette.isDark ? 0.35 : 0.22,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              const Icon(
-                Icons.waving_hand_rounded,
-                size: 18,
-                color: VocabloomColors.primaryBlue,
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  'Kenalan dulu, yuk',
-                  style: TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w800,
-                    color: palette.textPrimary,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 4),
-          Text(
-            'Isi nama panggilanmu supaya sapaan lebih personal (tanpa login).',
-            style: TextStyle(fontSize: 12.5, color: palette.textSecondary),
-          ),
-          const SizedBox(height: 12),
-          TextField(
-            key: const Key('welcome_name_input'),
-            controller: _nameCtrl,
-            textCapitalization: TextCapitalization.words,
-            textInputAction: TextInputAction.done,
-            onSubmitted: (_) => _submit(),
-            decoration: const InputDecoration(
-              hintText: 'Masukkan nama panggilanmu...',
-              contentPadding: EdgeInsets.symmetric(
-                horizontal: 14,
-                vertical: 11,
-              ),
-            ),
-          ),
-          const SizedBox(height: 10),
-          Wrap(
-            alignment: WrapAlignment.end,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              TextButton(
-                key: const Key('welcome_name_skip_btn'),
-                onPressed: widget.onSkip,
-                child: Text(
-                  'Lewati',
-                  style: TextStyle(
-                    fontWeight: FontWeight.w700,
-                    color: palette.textSecondary,
-                  ),
-                ),
-              ),
-              FilledButton(
-                key: const Key('welcome_name_save_btn'),
-                style: FilledButton.styleFrom(
-                  backgroundColor: VocabloomColors.primaryBlue,
-                  foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-                onPressed: _submit,
-                child: const Text(
-                  'Simpan',
-                  style: TextStyle(fontWeight: FontWeight.w800),
-                ),
-              ),
-            ],
-          ),
-        ],
       ),
     );
   }

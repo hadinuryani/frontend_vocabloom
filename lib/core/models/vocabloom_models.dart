@@ -97,82 +97,6 @@ class StageCounts {
       total: (json['total'] as num?)?.toInt() ?? 0,
     );
   }
-
-  StageCounts adjusted({
-    required String previousStage,
-    required String nextStage,
-  }) {
-    if (previousStage == nextStage) return this;
-    int nextSeed = seed;
-    int nextSprout = sprout;
-    int nextBud = bud;
-    int nextBloom = bloom;
-    int nextWilted = wilted;
-
-    switch (previousStage) {
-      case 'bloom':
-        if (nextBloom > 0) nextBloom--;
-      case 'bud':
-        if (nextBud > 0) nextBud--;
-      case 'sprout':
-        if (nextSprout > 0) nextSprout--;
-      case 'wilted':
-        if (nextWilted > 0) nextWilted--;
-      default:
-        if (nextSeed > 0) nextSeed--;
-    }
-
-    switch (nextStage) {
-      case 'bloom':
-        nextBloom++;
-      case 'bud':
-        nextBud++;
-      case 'sprout':
-        nextSprout++;
-      case 'wilted':
-        nextWilted++;
-      default:
-        nextSeed++;
-    }
-
-    return StageCounts(
-      seed: nextSeed,
-      sprout: nextSprout,
-      bud: nextBud,
-      bloom: nextBloom,
-      wilted: nextWilted,
-      total: total,
-    );
-  }
-}
-
-class ReviewOutcome {
-  const ReviewOutcome({
-    required this.partOfSpeech,
-    required this.previousStage,
-    required this.effectiveStage,
-    required this.currentStreak,
-    required this.longestStreak,
-    required this.stagePromoted,
-  });
-
-  final String partOfSpeech;
-  final String previousStage;
-  final String effectiveStage;
-  final int currentStreak;
-  final int longestStreak;
-  final bool stagePromoted;
-
-  factory ReviewOutcome.fromJson(Map<String, dynamic> json) {
-    return ReviewOutcome(
-      partOfSpeech: ((json['part_of_speech'] as String?) ?? '').toLowerCase(),
-      previousStage: (json['previous_stage'] as String?) ?? 'seed',
-      effectiveStage: (json['effective_stage'] as String?) ?? 'sprout',
-      currentStreak: (json['current_streak'] as num?)?.toInt() ?? 0,
-      longestStreak: (json['longest_streak'] as num?)?.toInt() ?? 0,
-      stagePromoted: (json['stage_promoted'] as bool?) ?? false,
-    );
-  }
 }
 
 class DayActivity {
@@ -285,6 +209,18 @@ class TreeGrowth {
       ),
     );
   }
+}
+
+class TreeLevelUpEvent {
+  const TreeLevelUpEvent({
+    required this.fromLevel,
+    required this.toLevel,
+    required this.tree,
+  });
+
+  final int fromLevel;
+  final int toLevel;
+  final TreeGrowth tree;
 }
 
 class GardenOverview {
